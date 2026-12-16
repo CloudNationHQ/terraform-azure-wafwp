@@ -71,6 +71,21 @@ variable "policy" {
           })), {})
         }), null)
       })), {})
+      exceptions = optional(map(object({
+        match_variable          = string
+        selector                = optional(string)
+        selector_match_operator = optional(string)
+        value_match_operator    = string
+        values                  = list(string)
+        exception_rule_sets = map(object({
+          type    = string
+          version = string
+          rule_groups = optional(map(object({
+            rule_group_name = string
+            rules           = optional(list(string))
+          })), {})
+        }))
+      })), {})
     }), null)
   })
   validation {

@@ -143,6 +143,36 @@ resource "azurerm_web_application_firewall_policy" "this" {
           }
         }
       }
+
+      dynamic "exception" {
+        for_each = managed_rules.value.exceptions
+
+        content {
+          match_variable          = exception.value.match_variable
+          selector                = exception.value.selector
+          selector_match_operator = exception.value.selector_match_operator
+          value_match_operator    = exception.value.value_match_operator
+          values                  = exception.value.values
+
+          dynamic "exception_rule_set" {
+            for_each = exception.value.exception_rule_sets
+
+            content {
+              type    = exception_rule_set.value.type
+              version = exception_rule_set.value.version
+
+              dynamic "rule_group" {
+                for_each = exception_rule_set.value.rule_groups
+
+                content {
+                  rule_group_name = rule_group.value.rule_group_name
+                  rules           = rule_group.value.rules
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
